@@ -9,6 +9,7 @@ import android.text.style.BackgroundColorSpan
 import android.text.style.ForegroundColorSpan
 import android.text.style.ClickableSpan
 import android.text.style.ImageSpan
+import android.text.style.LeadingMarginSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
@@ -23,13 +24,14 @@ import java.util.regex.Pattern
 
 class JVCodeSpannedRenderer(
     private val imageGetter: Html.ImageGetter,
+    private val listIndent: Int,
     private val spanFactory: JVCodeSpanFactory
 ) {
     /* Les spoils sont numérotés dans l'ordre, ceux de la signature après ceux du message, pour
        retenir lesquels l'utilisateur a ouverts. */
     fun renderMessage(message: JVCParser.MessageInfos, settings: JVCParser.Settings): Spanned {
         val writer = SpannedWriter(
-            settings, imageGetter, spanFactory, message, -1, message.showOverlyQuote, message.showUglyImages
+            settings, imageGetter, listIndent, spanFactory, message, -1, message.showOverlyQuote, message.showUglyImages
         )
 
         writer.appendBlocks(message.messageBlocks, 0)
@@ -45,7 +47,7 @@ class JVCodeSpannedRenderer(
 
     fun renderSignature(message: JVCParser.MessageInfos, settings: JVCParser.Settings): Spanned {
         val writer = SpannedWriter(
-            settings, imageGetter, spanFactory, message, message.lastIdOfSpoilInMessage, true, true
+            settings, imageGetter, listIndent, spanFactory, message, message.lastIdOfSpoilInMessage, true, true
         )
 
         writer.appendBlocks(message.signatureBlocks, 0)
@@ -74,6 +76,7 @@ private val ALMOST_DIM_GRAY = Color.rgb(102, 102, 102)
 private class SpannedWriter(
     private val settings: JVCParser.Settings,
     private val imageGetter: Html.ImageGetter,
+    private val listIndent: Int,
     private val spanFactory: JVCodeSpanFactory,
     private val message: JVCParser.MessageInfos,
     var lastSpoilId: Int,
@@ -93,7 +96,7 @@ private class SpannedWriter(
                 is Block.Paragraph -> appendInlines(block.inlines)
                 is Block.Quote -> appendQuote(block, quoteDepth + 1)
                 is Block.Spoiler -> appendBlockSpoiler(block, quoteDepth)
-                is Block.ItemList -> appendList(block)
+                is Block.ItemList -> appendList(block, 0)
             }
         }
     }
@@ -110,12 +113,22 @@ private class SpannedWriter(
         setSpans(start, spanFactory.createQuoteSpan())
     }
 
-    private fun appendList(list: Block.ItemList) {
-        for (item in list.items) {
-            startLine()
-            text.append("• ")
-            appendInlines(item.inlines)
-            item.subLists.forEach { appendList(it) }
+    /* Une puce vide qui ne sert qu'à porter une sous-liste (« ** » sans « * » avant) n'est pas affichée. */
+    private fun appendList(list: Block.ItemList, depth: Int) {
+        for ((index, item) in list.items.withIndex()) {
+            if (item.inlines.isNotEmpty() || item.subLists.isEmpty()) {
+                startLine()
+                val start = text.length
+
+                text.append(if (list.isOrdered) "${index + 1}. " else "• ")
+                appendInlines(item.inlines)
+
+                if (depth > 0) {
+                    setSpans(start, LeadingMarginSpan.Standard(depth * listIndent))
+                }
+            }
+
+            item.subLists.forEach { appendList(it, depth + 1) }
         }
     }
 

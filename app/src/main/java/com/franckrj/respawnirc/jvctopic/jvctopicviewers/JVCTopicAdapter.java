@@ -224,7 +224,7 @@ public class JVCTopicAdapter extends BaseAdapter {
         res = parentActivity.getResources();
 
         jvcImageGetter = new CustomImageGetter(parentActivity, ThemeManager.getDrawable(R.attr.themedDeletedImage, parentActivity), downloaderForImage);
-        messageRenderer = new JVCodeSpannedRenderer(jvcImageGetter, spanFactory);
+        messageRenderer = new JVCodeSpannedRenderer(jvcImageGetter, res.getDimensionPixelSize(R.dimen.listIndentInMessage), spanFactory);
         downloaderForImage.setParentActivity(parentActivity);
         downloaderForImage.setImagesCacheDir(parentActivity.getCacheDir());
         downloaderForImage.setDefaultDrawable(ThemeManager.getDrawable(R.attr.themedDownloadImage, parentActivity));
