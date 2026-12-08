@@ -463,14 +463,18 @@ public class JVCTopicAdapter extends BaseAdapter {
         }
 
         if (spoilId >= 0) {
-            if (openSpoil) {
-                infosOfMessage.listOfSpoilIdToShow.add(spoilId);
-            } else {
-                infosOfMessage.listOfSpoilIdToShow.remove(spoilId);
-            }
-            updateThisItem(infosOfMessage, false);
-            notifyDataSetChanged();
+            updateListOfSpoidIdToShow(infosOfMessage, spoilId, openSpoil);
         }
+    }
+
+    private void updateListOfSpoidIdToShow(JVCParser.MessageInfos infosOfMessage, int spoilId, boolean openSpoil) {
+        if (openSpoil) {
+            infosOfMessage.listOfSpoilIdToShow.add(spoilId);
+        } else {
+            infosOfMessage.listOfSpoilIdToShow.remove(spoilId);
+        }
+        updateThisItem(infosOfMessage, false);
+        notifyDataSetChanged();
     }
 
     private void setColorBackgroundOfThisItem(View backrgoundView, @ColorInt int colorValue) {
