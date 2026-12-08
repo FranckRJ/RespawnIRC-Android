@@ -2,6 +2,7 @@ package com.franckrj.respawnirc.utils;
 
 import android.os.Parcel;
 import android.os.Parcelable;
+import android.text.TextUtils;
 import android.util.Base64;
 
 import androidx.annotation.NonNull;
@@ -1297,7 +1298,7 @@ public final class JVCParser {
         if (!thisMessageInfo.messageNotParsed.isEmpty()) {
             finalMessage = finalMessage.replace("<%MESSAGE_MESSAGE%>", parseMessageToPrettyMessage(thisMessageInfo.messageNotParsed, settings, infosOfSpoilTags, thisMessageInfo.showOverlyQuote, thisMessageInfo.showUglyImages));
         } else {
-            finalMessage = finalMessage.replace("<%MESSAGE_MESSAGE%>", thisMessageInfo.messageRaw);
+            finalMessage = finalMessage.replace("<%MESSAGE_MESSAGE%>", rawTextToHtml(thisMessageInfo.messageRaw));
         }
         thisMessageInfo.lastIdOfSpoilInMessage = infosOfSpoilTags.lastIdOfSpoil;
         if (!thisMessageInfo.lastTimeEdit.isEmpty()) {
@@ -1311,11 +1312,19 @@ public final class JVCParser {
     }
 
     public static String createSignatureFromInfos(MessageInfos thisMessageInfo, Settings settings) {
+        if (thisMessageInfo.signatureNotParsed.isEmpty()) {
+            return "<small>" + rawTextToHtml(thisMessageInfo.signatureRaw) + "</small>";
+        }
+
         SpoilTagsInfos infosOfSpoilTags = new SpoilTagsInfos();
         infosOfSpoilTags.containSpoil = thisMessageInfo.signatureContainSpoil;
         infosOfSpoilTags.listOfSpoilIdToShow = thisMessageInfo.listOfSpoilIdToShow;
         infosOfSpoilTags.lastIdOfSpoil = thisMessageInfo.lastIdOfSpoilInMessage;
         return "<small>" + parseMessageToPrettyMessage(thisMessageInfo.signatureNotParsed, settings, infosOfSpoilTags, true, true) + "</small>";
+    }
+
+    private static String rawTextToHtml(String rawText) {
+        return TextUtils.htmlEncode(rawText).replace("\n", "<br />");
     }
 
     public static String parseMessageToPrettyMessage(String messageInString, Settings settings, SpoilTagsInfos infosOfSpoilTag, boolean showOverlyQuote, boolean showUglyImages) {
@@ -1448,9 +1457,6 @@ public final class JVCParser {
                 newMessageInfo.lastTimeEdit += thisEntireMessage.optString("updatedAuthorName", "");
             }
         }
-        if (!thisEntireMessage.isNull("publishedAuthorSignatureRendered")) {
-            newMessageInfo.signatureNotParsed = thisEntireMessage.optString("publishedAuthorSignatureRendered", "");
-        }
         if (!thisEntireMessage.isNull("publishedAuthorAvatar")) {
             newMessageInfo.avatarLink = thisEntireMessage.optString("publishedAuthorAvatar", "");
         }
@@ -1465,6 +1471,17 @@ public final class JVCParser {
         newMessageInfo.niveau = String.valueOf(thisEntireMessage.optLong("userLevelId", 0));
 
         newMessageInfo.messageRaw = thisEntireMessage.optString("text", "").replace("\r\n", "\n");
+
+        if (PrefsManager.getString(PrefsManager.StringPref.Names.MESSAGE_FORMATTING).equals(PrefsManager.MessageFormatting.NONE)) {
+            if (!thisEntireMessage.isNull("publishedAuthorSignature")) {
+                newMessageInfo.signatureRaw = thisEntireMessage.optString("publishedAuthorSignature", "").replace("\r\n", "\n");
+            }
+            return newMessageInfo;
+        }
+
+        if (!thisEntireMessage.isNull("publishedAuthorSignatureRendered")) {
+            newMessageInfo.signatureNotParsed = thisEntireMessage.optString("publishedAuthorSignatureRendered", "");
+        }
         newMessageInfo.messageNotParsed = thisEntireMessage.optString("renderedText", "");
         newMessageInfo.containUglyImages = ToolForParsing.hasUglyImagesInNotPrettyMessage(newMessageInfo.messageNotParsed);
 
@@ -2114,6 +2131,7 @@ public final class JVCParser {
         public String messageRaw = "";
         public String messageNotParsed = "";
         public String signatureNotParsed = "";
+        public String signatureRaw = "";
         public String avatarLink = "";
         public String niveau = "";
         public String dateTime = "";
@@ -2187,6 +2205,7 @@ public final class JVCParser {
                 listOfSpoilIdToShow.add(in.readInt());
             }
             editUrl = in.readString();
+            signatureRaw = in.readString();
         }
 
         @Override
@@ -2232,6 +2251,7 @@ public final class JVCParser {
                 }
             }
             out.writeString(editUrl);
+            out.writeString(signatureRaw);
         }
 
         @Override

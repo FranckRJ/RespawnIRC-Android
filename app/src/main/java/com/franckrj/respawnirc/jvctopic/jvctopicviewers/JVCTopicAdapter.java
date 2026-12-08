@@ -396,7 +396,7 @@ public class JVCTopicAdapter extends BaseAdapter {
             holder.avatarImageDrawable = null;
         }
 
-        if (!showSignatures || item.signatureNotParsed.isEmpty() || item.pseudoIsBlacklisted) {
+        if (!showSignatures || (item.signatureNotParsed.isEmpty() && item.signatureRaw.isEmpty()) || item.pseudoIsBlacklisted) {
             holder.signatureLineContent = null;
         } else {
             holder.signatureLineContent = replaceNeededSpansAndEmojis(Undeprecator.htmlFromHtml(JVCParser.createSignatureFromInfos(item, currentSettings), jvcImageGetter, tagHandler), item);

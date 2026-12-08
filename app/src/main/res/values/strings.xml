@@ -222,6 +222,9 @@
     <string name="kickSuccessful">Kick effectué.</string>
     <string name="typeOfPseudoToColorInInfoTitle">Colorer le pseudo de :</string>
     <string name="typeOfPseudoToColorInMessageTitle">Colorer dans les messages le pseudo de :</string>
+    <string name="messageFormattingTitle">Mise en forme des messages</string>
+    <string name="messageFormattingHtml">JVCode depuis le HTML</string>
+    <string name="messageFormattingNone">Sans</string>
     <string name="backIsOpenDrawerTitle">Retour pour ouvrir le menu latéral</string>
     <string name="gta">GTA</string>
     <string name="avatarSizeTitle">Taille des avatars (en dp)</string>
@@ -357,6 +360,14 @@
         <item>@string/allAcounts</item>
         <item>@string/currentAccountOnly</item>
         <item>@string/noneAccount</item>
+    </string-array>
+    <string-array name="choicesForMessageFormattingReadable">
+        <item>@string/messageFormattingHtml</item>
+        <item>@string/messageFormattingNone</item>
+    </string-array>
+    <string-array name="choicesForMessageFormattingValue">
+        <item>html</item>
+        <item>none</item>
     </string-array>
     <string-array name="choicesForConnectionReadable">
         <item>@string/always</item>
