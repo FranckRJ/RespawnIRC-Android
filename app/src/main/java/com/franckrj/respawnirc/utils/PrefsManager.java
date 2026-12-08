@@ -146,7 +146,7 @@ public class PrefsManager {
         addStringPref(StringPref.Names.MESSAGE_SIGNATURE_FONT_SIZE, currentContext.getString(R.string.settingsMessageSignatureFontSize), "14");
         addStringPref(StringPref.Names.TYPE_OF_PSEUDO_TO_COLOR_IN_INFO, currentContext.getString(R.string.settingsTypeOfPseudoToColorInInfo), String.valueOf(PseudoColorType.ALL_ACCOUNTS));
         addStringPref(StringPref.Names.TYPE_OF_PSEUDO_TO_COLOR_IN_MESSAGE, currentContext.getString(R.string.settingsTypeOfPseudoToColorInMessage), String.valueOf(PseudoColorType.ALL_ACCOUNTS));
-        addStringPref(StringPref.Names.MESSAGE_FORMATTING, currentContext.getString(R.string.settingsMessageFormatting), MessageFormatting.HTML);
+        addStringPref(StringPref.Names.MESSAGE_FORMATTING, currentContext.getString(R.string.settingsMessageFormatting), MessageFormatting.JVCODE);
 
         // Cookies CloudFlare ; ils sont stockés globalement et non pas par compte (contrairement à COOKIES_LIST).
         addStringPref(StringPref.Names.CLOUDFLARE_BOT_PROTECTION, "pref.cloudflareBotProtection", "");
