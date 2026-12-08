@@ -432,6 +432,7 @@ public class PrefsManager {
     }
 
     public static class MessageFormatting {
+        public static final String JVCODE = "jvcode";
         public static final String HTML = "html";
         public static final String NONE = "none";
     }

@@ -8,6 +8,10 @@ import android.util.Base64;
 import androidx.annotation.NonNull;
 import androidx.collection.ArraySet;
 
+import com.franckrj.respawnirc.jvcode.Block;
+import com.franckrj.respawnirc.jvcode.JVCodeParser;
+import com.franckrj.respawnirc.jvcode.JVCodeTrees;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -17,6 +21,7 @@ import java.io.ByteArrayOutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -1472,10 +1477,27 @@ public final class JVCParser {
 
         newMessageInfo.messageRaw = thisEntireMessage.optString("text", "").replace("\r\n", "\n");
 
-        if (PrefsManager.getString(PrefsManager.StringPref.Names.MESSAGE_FORMATTING).equals(PrefsManager.MessageFormatting.NONE)) {
+        String formatting = PrefsManager.getString(PrefsManager.StringPref.Names.MESSAGE_FORMATTING);
+
+        if (formatting.equals(PrefsManager.MessageFormatting.NONE)) {
             if (!thisEntireMessage.isNull("publishedAuthorSignature")) {
                 newMessageInfo.signatureRaw = thisEntireMessage.optString("publishedAuthorSignature", "").replace("\r\n", "\n");
             }
+            return newMessageInfo;
+        }
+
+        if (formatting.equals(PrefsManager.MessageFormatting.JVCODE)) {
+            if (!thisEntireMessage.isNull("publishedAuthorSignature")) {
+                newMessageInfo.signatureRaw = thisEntireMessage.optString("publishedAuthorSignature", "");
+            }
+            newMessageInfo.formattedFromJVCode = true;
+            newMessageInfo.parseJVCode();
+
+            newMessageInfo.containUglyImages = JVCodeTrees.containsUglyImage(newMessageInfo.messageBlocks);
+            newMessageInfo.messageContentContainSpoil = JVCodeTrees.containsSpoiler(newMessageInfo.messageBlocks);
+            newMessageInfo.signatureContainSpoil = JVCodeTrees.containsSpoiler(newMessageInfo.signatureBlocks);
+            newMessageInfo.numberOfOverlyQuote = JVCodeTrees.maxQuoteDepth(newMessageInfo.messageBlocks);
+
             return newMessageInfo;
         }
 
@@ -2132,6 +2154,9 @@ public final class JVCParser {
         public String messageNotParsed = "";
         public String signatureNotParsed = "";
         public String signatureRaw = "";
+        public boolean formattedFromJVCode = false;
+        public List<Block> messageBlocks = Collections.emptyList();
+        public List<Block> signatureBlocks = Collections.emptyList();
         public String avatarLink = "";
         public String niveau = "";
         public String dateTime = "";
@@ -2206,6 +2231,17 @@ public final class JVCParser {
             }
             editUrl = in.readString();
             signatureRaw = in.readString();
+            formattedFromJVCode = (in.readByte() == 1);
+
+            if (formattedFromJVCode) {
+                parseJVCode();
+            }
+        }
+
+        /* Les arbres ne sont pas gardés dans le Parcel : relire le JVCode est rapide. */
+        private void parseJVCode() {
+            messageBlocks = JVCodeParser.parseMessage(messageRaw, wholeDate);
+            signatureBlocks = JVCodeParser.parseSignature(signatureRaw);
         }
 
         @Override
@@ -2252,6 +2288,7 @@ public final class JVCParser {
             }
             out.writeString(editUrl);
             out.writeString(signatureRaw);
+            out.writeByte((byte)(formattedFromJVCode ? 1 : 0));
         }
 
         @Override
@@ -2646,6 +2683,7 @@ public final class JVCParser {
         public String secondLineFormat;
         public String addBeforeEdit;
         public String addAfterEdit;
+        public boolean showEditDate = false;
         public String colorPseudoUser;
         public String colorPseudoOther;
         public String colorPseudoModo;

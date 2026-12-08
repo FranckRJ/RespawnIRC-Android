@@ -32,6 +32,8 @@ import android.widget.PopupMenu;
 import android.widget.TextView;
 
 import com.franckrj.respawnirc.R;
+import com.franckrj.respawnirc.jvcode.JVCodeSpanFactory;
+import com.franckrj.respawnirc.jvcode.JVCodeSpannedRenderer;
 import com.franckrj.respawnirc.utils.CustomSpannableFactory;
 import com.franckrj.respawnirc.utils.HoldingStringSpan;
 import com.franckrj.respawnirc.utils.ThemeManager;
@@ -61,6 +63,50 @@ public class JVCTopicAdapter extends BaseAdapter {
     private URLClicked urlCLickedListener = null;
     private PseudoClicked pseudoCLickedListener = null;
     private CustomImageGetter jvcImageGetter;
+    private JVCodeSpannedRenderer messageRenderer;
+    private final JVCodeSpanFactory spanFactory = new JVCodeSpanFactory() {
+        @NonNull
+        @Override
+        public Object createQuoteSpan() {
+            return new CustomQuoteSpan(quoteBackgroundColor, quoteStripeColor, quoteStripeSize, quoteGapSize);
+        }
+
+        @NonNull
+        @Override
+        public Object createLinkSpan(@NonNull final String url) {
+            return new LongClickableSpan() {
+                @Override
+                public void onClick(@NonNull View view) {
+                    if (urlCLickedListener != null) {
+                        urlCLickedListener.getClickedURL(url, false);
+                    }
+                }
+
+                @Override
+                public void onLongClick(View v) {
+                    if (urlCLickedListener != null) {
+                        urlCLickedListener.getClickedURL(url, true);
+                    }
+                }
+            };
+        }
+
+        @NonNull
+        @Override
+        public Object createSpoilerButtonSpan(@NonNull final JVCParser.MessageInfos message, final int spoilerId, final boolean isShown) {
+            return new ClickableSpan() {
+                @Override
+                public void onClick(@NonNull View view) {
+                    updateListOfSpoidIdToShow(message, spoilerId, !isShown);
+                }
+
+                @Override
+                public void updateDrawState(@NonNull TextPaint ds) {
+                    // Rien, pas de soulignement ni de couleur de lien par défaut.
+                }
+            };
+        }
+    };
     private boolean showSurvey = false;
     private boolean showSignatures = false;
     private boolean showAvatars = false;
@@ -178,6 +224,7 @@ public class JVCTopicAdapter extends BaseAdapter {
         res = parentActivity.getResources();
 
         jvcImageGetter = new CustomImageGetter(parentActivity, ThemeManager.getDrawable(R.attr.themedDeletedImage, parentActivity), downloaderForImage);
+        messageRenderer = new JVCodeSpannedRenderer(jvcImageGetter, spanFactory);
         downloaderForImage.setParentActivity(parentActivity);
         downloaderForImage.setImagesCacheDir(parentActivity.getCacheDir());
         downloaderForImage.setDefaultDrawable(ThemeManager.getDrawable(R.attr.themedDownloadImage, parentActivity));
@@ -384,10 +431,12 @@ public class JVCTopicAdapter extends BaseAdapter {
         }
 
         holder.infoLineContent = new SpannableString(Utils.applyEmojiCompatIfPossible(Undeprecator.htmlFromHtml(JVCParser.createMessageInfoLineFromInfos(item, currentSettings))));
-        if (!item.pseudoIsBlacklisted) {
-            holder.messageLineContent = replaceNeededSpansAndEmojis(Undeprecator.htmlFromHtml(JVCParser.createMessageMessageLineFromInfos(item, currentSettings), jvcImageGetter, tagHandler), item);
-        } else {
+        if (item.pseudoIsBlacklisted) {
             holder.messageLineContent = null;
+        } else if (item.formattedFromJVCode) {
+            holder.messageLineContent = applyEmojis(messageRenderer.renderMessage(item, currentSettings));
+        } else {
+            holder.messageLineContent = replaceNeededSpansAndEmojis(Undeprecator.htmlFromHtml(JVCParser.createMessageMessageLineFromInfos(item, currentSettings), jvcImageGetter, tagHandler), item);
         }
 
         if (showAvatars && !item.avatarLink.isEmpty() && !item.pseudoIsBlacklisted) {
@@ -398,6 +447,8 @@ public class JVCTopicAdapter extends BaseAdapter {
 
         if (!showSignatures || (item.signatureNotParsed.isEmpty() && item.signatureRaw.isEmpty()) || item.pseudoIsBlacklisted) {
             holder.signatureLineContent = null;
+        } else if (item.formattedFromJVCode) {
+            holder.signatureLineContent = applyEmojis(messageRenderer.renderSignature(item, currentSettings));
         } else {
             holder.signatureLineContent = replaceNeededSpansAndEmojis(Undeprecator.htmlFromHtml(JVCParser.createSignatureFromInfos(item, currentSettings), jvcImageGetter, tagHandler), item);
         }
@@ -405,6 +456,10 @@ public class JVCTopicAdapter extends BaseAdapter {
         holder.messageIsDeleted = item.messageIsDeleted;
 
         return holder;
+    }
+
+    private Spannable applyEmojis(Spanned text) {
+        return new SpannableString(Utils.applyEmojiCompatIfPossible(text));
     }
 
     private Spannable replaceNeededSpansAndEmojis(Spanned spanToChange, final JVCParser.MessageInfos infosOfMessage) {

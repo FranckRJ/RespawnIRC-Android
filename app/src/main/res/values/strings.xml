@@ -123,7 +123,6 @@
     <string name="shortenLongLinkTitle">Raccourcir les liens longs</string>
     <string name="showRefreshWhenMessagesShowedModeIRCTitle">Toujours afficher l\'icône de refresh</string>
     <string name="showSignatureTitle">Afficher les signatures</string>
-    <string name="needToBeEnabledOnJVCFirstSummary">(doit être activé sur JVC)</string>
     <string name="needToBeEnabledOnJVCFirstSummaryWithString">%s (doit être activé sur JVC)</string>
     <string name="avatar">Avatar</string>
     <string name="showAvatarTitle">Afficher les avatars</string>
@@ -223,6 +222,7 @@
     <string name="typeOfPseudoToColorInInfoTitle">Colorer le pseudo de :</string>
     <string name="typeOfPseudoToColorInMessageTitle">Colorer dans les messages le pseudo de :</string>
     <string name="messageFormattingTitle">Mise en forme des messages</string>
+    <string name="messageFormattingJVCode">JVCode</string>
     <string name="messageFormattingHtml">JVCode depuis le HTML</string>
     <string name="messageFormattingNone">Sans</string>
     <string name="backIsOpenDrawerTitle">Retour pour ouvrir le menu latéral</string>
@@ -362,10 +362,12 @@
         <item>@string/noneAccount</item>
     </string-array>
     <string-array name="choicesForMessageFormattingReadable">
+        <item>@string/messageFormattingJVCode</item>
         <item>@string/messageFormattingHtml</item>
         <item>@string/messageFormattingNone</item>
     </string-array>
     <string-array name="choicesForMessageFormattingValue">
+        <item>jvcode</item>
         <item>html</item>
         <item>none</item>
     </string-array>
