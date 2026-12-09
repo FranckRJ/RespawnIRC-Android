@@ -19,6 +19,9 @@ import java.util.concurrent.Callable;
 
 public class WebManager {
     public static final String userAgentString = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:153.0) Gecko/20100101 Firefox/153.0";
+    /* Sans ces deux en-têtes de navigateur, NoelShack, servi par Fastly, répond aux téléchargements d'images par une page de challenge anti-bot. */
+    public static final String imageAcceptString = "image/webp,image/png,image/*;q=0.8,*/*;q=0.5"; // Pas d'image/avif : Android ne le décode qu'à partir de la version 12.
+    public static final String imageAcceptLanguageString = "fr";
 
     /**
      * En cas d'erreur, cette variable est renseignée avec l'ID strings.xml de l'erreur.

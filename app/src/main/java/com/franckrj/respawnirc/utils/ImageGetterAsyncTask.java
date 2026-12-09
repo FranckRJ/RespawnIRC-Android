@@ -1,5 +1,7 @@
 package com.franckrj.respawnirc.utils;
 
+import static com.franckrj.respawnirc.utils.WebManager.imageAcceptLanguageString;
+import static com.franckrj.respawnirc.utils.WebManager.imageAcceptString;
 import static com.franckrj.respawnirc.utils.WebManager.userAgentString;
 
 import android.os.AsyncTask;
@@ -77,7 +79,10 @@ public class ImageGetterAsyncTask extends AsyncTask<Void, Long, String> {
                 conection.disconnect();
             }
 
-            InputStream input = new BufferedInputStream(url.openStream(), 8192);
+            HttpURLConnection downloadConnection = (HttpURLConnection) url.openConnection();
+            downloadConnection.setRequestProperty("Accept", imageAcceptString);
+            downloadConnection.setRequestProperty("Accept-Language", imageAcceptLanguageString);
+            InputStream input = new BufferedInputStream(downloadConnection.getInputStream(), 8192);
             OutputStream output = new FileOutputStream(fileLocalPath);
             byte data[] = new byte[8192];
             long total = 0;
