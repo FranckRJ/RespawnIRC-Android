@@ -107,13 +107,17 @@ public class ImageDownloader implements ImageGetterAsyncTask.RequestStatusChange
         if (drawable == null) {
             try {
                 File newFile = new File(imagesCacheDir, Utils.imageLinkToFileName(link));
-                if (newFile.exists()) {
-                    BitmapDrawable tmpDrawable = new BitmapDrawable(parentActivity.getResources(), loadBitmapFromCache(newFile.getPath(), scaleToSize));
+                Bitmap cachedBitmap = (newFile.exists() ? loadBitmapFromCache(newFile.getPath(), scaleToSize) : null);
+                if (cachedBitmap != null) {
+                    BitmapDrawable tmpDrawable = new BitmapDrawable(parentActivity.getResources(), cachedBitmap);
                     if (setToDefaultAspectRatio) {
                         drawable = new DrawableWrapper(buildInsetDrawableForAspectRatio(tmpDrawable, setToDefaultSize));
                     } else {
                         drawable = new DrawableWrapper(tmpDrawable);
                     }
+                } else if (newFile.exists()) { // Temporaire : retélécharge les miniatures remplacées par la page de challenge anti-bot de NoelShack pendant son blocage commencé le 9 décembre 2026. À retirer quand ces caches auront eu le temps de se vider.
+                    //noinspection ResultOfMethodCallIgnored
+                    newFile.delete();
                 }
             } catch (Exception e) {
                 //noinspection ConstantConditions
