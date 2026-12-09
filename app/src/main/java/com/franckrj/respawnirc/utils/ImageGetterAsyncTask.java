@@ -77,7 +77,16 @@ public class ImageGetterAsyncTask extends AsyncTask<Void, Long, String> {
                 conection.disconnect();
             }
 
-            InputStream input = new BufferedInputStream(url.openStream(), 8192);
+            HttpURLConnection downloadConnection = (HttpURLConnection) url.openConnection();
+            String contentType = downloadConnection.getContentType();
+            boolean responseIsAnImage = downloadConnection.getResponseCode() == HttpURLConnection.HTTP_OK &&
+                    contentType != null && contentType.startsWith("image/");
+            if (!responseIsAnImage) { // Sinon une page d'erreur ou de challenge anti-bot resterait en cache comme si c'était l'image.
+                downloadConnection.disconnect();
+                return "";
+            }
+
+            InputStream input = new BufferedInputStream(downloadConnection.getInputStream(), 8192);
             OutputStream output = new FileOutputStream(fileLocalPath);
             byte data[] = new byte[8192];
             long total = 0;
