@@ -8,7 +8,7 @@ android {
         targetSdkVersion 37
         compileSdk 37
         versionCode 2_002_2_001 // Troisième nombre : 1 = bêta, 2 = stable
-        versionName "2.2.1"
+        versionName "2.2.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         resourceConfigurations = ['fr']
     }
