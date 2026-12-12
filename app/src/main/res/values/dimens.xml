@@ -3,6 +3,7 @@
     <dimen name="quoteStripeSize">2dp</dimen>
     <dimen name="sizeBetweenTextAndArrow">5dp</dimen>
     <dimen name="quoteGapSize">4dp</dimen>
+    <dimen name="listIndentInMessage">16dp</dimen>
     <dimen name="miniNoelshackWidthDefault">102dp</dimen>
     <dimen name="miniNoelshackHeightDefault">77dp</dimen>
     <dimen name="spaceAroundSingleCard">8dp</dimen>

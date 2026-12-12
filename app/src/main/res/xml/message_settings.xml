@@ -4,6 +4,13 @@
 
     <PreferenceCategory
         android:title="@string/general">
+        <ListPreference
+            android:key="@string/settingsMessageFormatting"
+            android:title="@string/messageFormattingTitle"
+            android:summary="%s"
+            android:entries="@array/choicesForMessageFormattingReadable"
+            android:entryValues="@array/choicesForMessageFormattingValue"/>
+
         <EditTextPreference
             android:key="@string/settingsMaxNumberOfOverlyQuote"
             android:title="@string/maxNumberOfOverlyQuoteTitle"
@@ -47,8 +54,7 @@
 
         <CheckBoxPreference
             android:key="@string/settingsShowSignatureModeForum"
-            android:title="@string/showSignatureTitle"
-            android:summary="@string/needToBeEnabledOnJVCFirstSummary"/>
+            android:title="@string/showSignatureTitle"/>
 
         <CheckBoxPreference
             android:key="@string/settingsMarkAuthorPseudoModeForum"
@@ -77,8 +83,7 @@
 
         <CheckBoxPreference
             android:key="@string/settingsShowSignatureModeIRC"
-            android:title="@string/showSignatureTitle"
-            android:summary="@string/needToBeEnabledOnJVCFirstSummary"/>
+            android:title="@string/showSignatureTitle"/>
     </PreferenceCategory>
 
 </PreferenceScreen>
