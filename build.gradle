@@ -4,8 +4,8 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:9.3.0'
-        classpath 'com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.9'
+        classpath 'com.android.tools.build:gradle:9.5.3'
+        classpath 'com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.15'
     }
 }
 
