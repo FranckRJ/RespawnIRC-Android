@@ -43,6 +43,12 @@ class CustomAppGlideModule : AppGlideModule() {
 
     override fun registerComponents(context: Context, glide: Glide, registry: Registry) {
         val client = OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                chain.proceed(chain.request().newBuilder()
+                    .header("Accept", WebManager.imageAcceptString)
+                    .header("Accept-Language", WebManager.imageAcceptLanguageString)
+                    .build())
+            }
             .addNetworkInterceptor(object : Interceptor {
                 @Throws(IOException::class)
                 override fun intercept(chain: Interceptor.Chain): Response {
