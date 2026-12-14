@@ -146,6 +146,7 @@ public class PrefsManager {
         addStringPref(StringPref.Names.MESSAGE_SIGNATURE_FONT_SIZE, currentContext.getString(R.string.settingsMessageSignatureFontSize), "14");
         addStringPref(StringPref.Names.TYPE_OF_PSEUDO_TO_COLOR_IN_INFO, currentContext.getString(R.string.settingsTypeOfPseudoToColorInInfo), String.valueOf(PseudoColorType.ALL_ACCOUNTS));
         addStringPref(StringPref.Names.TYPE_OF_PSEUDO_TO_COLOR_IN_MESSAGE, currentContext.getString(R.string.settingsTypeOfPseudoToColorInMessage), String.valueOf(PseudoColorType.ALL_ACCOUNTS));
+        addStringPref(StringPref.Names.MESSAGE_FORMATTING, currentContext.getString(R.string.settingsMessageFormatting), MessageFormatting.JVCODE);
 
         // Cookies CloudFlare ; ils sont stockés globalement et non pas par compte (contrairement à COOKIES_LIST).
         addStringPref(StringPref.Names.CLOUDFLARE_BOT_PROTECTION, "pref.cloudflareBotProtection", "");
@@ -411,6 +412,7 @@ public class PrefsManager {
             MESSAGE_DRAFT, TOPIC_TITLE_DRAFT, TOPIC_CONTENT_DRAFT, SURVEY_TITLE_DRAFT, SURVEY_REPLY_IN_A_STRING_DRAFT,
             TOPIC_TITLE_FONT_SIZE, TOPIC_INFOS_FONT_SIZE, MESSAGE_FONT_SIZE, MESSAGE_INFOS_FONT_SIZE, MESSAGE_SIGNATURE_FONT_SIZE,
             TYPE_OF_PSEUDO_TO_COLOR_IN_INFO, TYPE_OF_PSEUDO_TO_COLOR_IN_MESSAGE,
+            MESSAGE_FORMATTING,
             CLOUDFLARE_BOT_PROTECTION, CLOUDFLARE_CLEARANCE
         }
     }
@@ -427,6 +429,12 @@ public class PrefsManager {
         public enum Names {
             OLD_LAST_ID_OF_MESSAGE
         }
+    }
+
+    public static class MessageFormatting {
+        public static final String JVCODE = "jvcode";
+        public static final String HTML = "html";
+        public static final String NONE = "none";
     }
 
     public static class PseudoColorType extends IntValueType{

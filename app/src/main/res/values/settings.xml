@@ -68,4 +68,5 @@
     <string name="settingsTypeOfPseudoToColorInMessage" translatable="false">settings.typeOfPseudoToColorInMessage</string>
     <string name="settingsPseudoUserColorOfLightTheme" translatable="false">settings.customColor.pseudoUserColorOfLightTheme</string>
     <string name="settingsEnableNiveauModeForum" translatable="false">settings.enableNiveauModeForum</string>
+    <string name="settingsMessageFormatting" translatable="false">settings.messageFormatting</string>
 </resources>
