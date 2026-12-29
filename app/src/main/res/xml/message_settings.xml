@@ -13,6 +13,11 @@
             android:title="@string/defaultShowSpoilValTitle"/>
 
         <CheckBoxPreference
+            android:key="@string/settingsAnimateSmileys"
+            android:title="@string/animateSmileysTitle"
+            android:summary="@string/animateSmileysSummary"/>
+            
+        <CheckBoxPreference
             android:key="@string/settingsEnableColorDeletedMessages"
             android:title="@string/enableColorDeletedMessagesTitle"/>
 
