@@ -15,4 +15,5 @@
     <item name="menu_show_blacklisted_message" type="id"/>
     <item name="cancel_edit_sendmessage_action" type="id"/>
     <item name="useless_action" type="id"/>
+    <item name="smiley_animation_binding" type="id"/>
 </resources>

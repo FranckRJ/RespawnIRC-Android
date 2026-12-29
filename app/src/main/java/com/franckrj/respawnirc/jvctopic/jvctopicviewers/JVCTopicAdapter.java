@@ -39,6 +39,7 @@ import com.franckrj.respawnirc.utils.CustomImageGetter;
 import com.franckrj.respawnirc.utils.CustomTagHandler;
 import com.franckrj.respawnirc.utils.ImageDownloader;
 import com.franckrj.respawnirc.utils.JVCParser;
+import com.franckrj.respawnirc.utils.SmileyAnimator;
 import com.franckrj.respawnirc.utils.LongClickLinkMovementMethod;
 import com.franckrj.respawnirc.utils.LongClickableSpan;
 import com.franckrj.respawnirc.utils.Undeprecator;
@@ -609,6 +610,9 @@ public class JVCTopicAdapter extends BaseAdapter {
                 viewHolder.signatureLine.setVisibility(View.GONE);
                 viewHolder.separator.setVisibility(View.GONE);
             }
+            
+            SmileyAnimator.INSTANCE.bind(viewHolder.messageLine);
+            SmileyAnimator.INSTANCE.bind(viewHolder.signatureLine);
 
             if (colorDeletedMessages && currentContent.messageIsDeleted) {
                 setColorBackgroundOfThisItem(convertView, deletedMessageBackgroundColor);

@@ -16,6 +16,7 @@ public class CustomImageGetter implements Html.ImageGetter {
 
     public CustomImageGetter(Activity newParentActivity, Drawable newDeletedDrawable, ImageDownloader newDownloaderForImage) {
         parentActivity = newParentActivity;
+        SmileyAnimator.INSTANCE.init(newParentActivity);
         deletedDrawable = newDeletedDrawable;
         downloaderForImage = newDownloaderForImage;
     }
@@ -51,6 +52,14 @@ public class CustomImageGetter implements Html.ImageGetter {
                 }
             } catch (Exception e) {
                 drawable = deletedDrawable;
+            }
+            
+            // Smileys numérotés : ils s'animent une fois leur GIF d'origine téléchargé.
+            if (drawable != deletedDrawable && source.startsWith("smiley_") && SmileyAnimator.INSTANCE.isEnabled()) {
+                String smileyId = source.substring(("smiley_").length(), source.lastIndexOf("."));
+                if (smileyId.matches("[0-9]+")) {
+                    drawable = new AnimatedSmileyDrawable(drawable, smileyId);
+                }
             }
 
             if (source.startsWith("sticker_") && stickerSize >= 0 && drawable != deletedDrawable) {

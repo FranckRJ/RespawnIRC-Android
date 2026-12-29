@@ -253,6 +253,8 @@
     <string name="messageDraftSaved">Brouillon du message sauvegardé.</string>
     <string name="topicDraftSaved">Brouillon du topic sauvegardé.</string>
     <string name="grey">Gris</string>
+    <string name="animateSmileysTitle">Animer les smileys</string>
+    <string name="animateSmileysSummary">Télécharge une fois les smileys animés de JVC (Android 9 et plus).</string>
     <string name="invertToolbarTextColorTitle">Inverser la couleur du texte de la toolbar</string>
     <string name="deleteCurrentWritedMessageWarning">Êtes-vous sûr de vouloir supprimer le message que vous êtes en train d\'écrire ?</string>
     <string name="deleteTopic">Supprimer le topic</string>
